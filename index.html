@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AGUS777 Arcade - Simulasi Game Virtual untuk Hiburan">
+    <title>AGUS777 Arcade - Virtual Game Simulation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;800&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-primary: #0a0a0a;
+            --dark-secondary: #1a1a1a;
+            --gold-primary: #D4AF37;
+            --gold-light: #FFD700;
+            --gold-dark: #B8860B;
+            --red-danger: #8B0000;
+            --red-light: #DC143C;
+            --green-success: #228B22;
+            --blue-info: #1E90FF;
+            --orange-warning: #FF8C00;
+            --purple: #8A2BE2;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark-primary);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Particle Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--gold-primary);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(180deg, rgba(10,10,10,0.9) 0%, transparent 100%);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-light), var(--gold-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            letter-spacing: 3px;
+        }
+
+        .tagline-jp {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: 0.9rem;
+            color: var(--gold-light);
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .online-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(34, 139, 34, 0.2);
+            border: 1px solid var(--green-success);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green-success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 5;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 250px 1fr 280px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar-left, .sidebar-right {
+                display: none;
+            }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(26, 26, 26, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Balance Section */
+        .balance-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .balance-label {
+            font-size: 0.9rem;
+            color: var(--gold-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-amount {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .balance-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-deposit {
+            background: linear-gradient(135deg, var(--green-success), #2E8B57);
+            color: white;
+        }
+
+        .btn-withdraw {
+            background: linear-gradient(135deg, var(--red-danger), var(--red-light));
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, var(--blue-info), #4169E1);
+            color: white;
+        }
+
+        .btn-max {
+            background: linear-gradient(135deg, var(--orange-warning), #FF6347);
+            color: white;
+        }
+
+        /* Level Progress */
+        .level-section {
+            margin-top: 1rem;
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-primary), var(--gold-light));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .streak-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, var(--red-danger), var(--orange-warning));
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        /* Game Tabs */
+        .game-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .game-tab {
+            padding: 1rem 2rem;
+            background: rgba(26, 26, 26, 0.8);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .game-tab.active {
+            border-color: var(--gold-primary);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .game-tab:hover {
+            border-color: var(--gold-light);
+        }
+
+        .game-tab i {
+            font-size: 1.5rem;
+            color: var(--gold-primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Game Containers */
+        .game-container {
+            display: none;
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        /* Slot Game */
+        .slot-machine {
+            background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+            border: 3px solid var(--gold-primary);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .slot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .slot-info {
+            font-size: 0.9rem;
+        }
+
+        .slot-info span {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .reels-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto 2rem;
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--gold-dark);
+        }
+
+        .reel {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #fff, #e0e0e0);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .reel.spinning {
+            animation: reelBlur 0.1s infinite;
+            background: linear-gradient(135deg, #ddd, #bbb);
+        }
+
+        @keyframes reelBlur {
+            0% { transform: translateY(-5px); filter: blur(2px); }
+            100% { transform: translateY(5px); filter: blur(2px); }
+        }
+
+        .reel.win {
+            animation: winPulse 0.5s ease 3;
+            box-shadow: 0 0 20px var(--gold-light);
+        }
+
+        @keyframes winPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .slot-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .bet-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-bet {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--gold-primary);
+            color: var(--dark-primary);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-bet:hover {
+            background: var(--gold-light);
+            transform: scale(1.1);
+        }
+
+        .bet-display {
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-width: 150px;
+        }
+
+        .btn-spin {
+            padding: 1.5rem 4rem;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, var(--gold-primary), var(--red-danger));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-spin:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+        }
+
+        .btn-spin:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .auto-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-auto {
+            padding: 0.5rem 1rem;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-light);
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .btn-auto.active {
+            background: var(--gold-primary);
+            color: var(--dark-primary);
+        }
+
+        /* Roulette Game */
+        .roulette-container {
+            text-align: center;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 2rem;
+        }
+
+        .roulette-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #1a1a1a 0deg 9.73deg,
+                #DC143C 9.73deg 19.46deg,
+                #1a1a1a 19.46deg 29.19deg,
+                #DC143C 29.19deg 38.92deg,
+                #1a1a1a 38.92deg 48.65deg,
+                #DC143C 48.65deg 58.38deg,
+                #1a1a1a 58.38deg 68.11deg,
+                #DC143C 68.11deg 77.84deg,
+                #1a1a1a 77.84deg 87.57deg,
+                #DC143C 87.57deg 97.3deg,
+                #1a1a1a 97.3deg 107.03deg,
+                #DC143C 107.03deg 116.76deg,
+                #1a1a1a 116.76deg 126.49deg,
+                #DC143C 126.49deg 136.22deg,
+                #1a1a1a 136.22deg 145.95deg,
+                #DC143C 145.95deg 155.68deg,
+                #1a1a1a 155.68deg 165.41deg,
+                #DC143C 165.41deg 175.14deg,
+                #1a1a1a 175.14deg 184.87deg,
+                #DC143C 184.87deg 194.6deg,
+                #1a1a1a 194.6deg 204.33deg,
+                #DC143C 204.33deg 214.06deg,
+                #1a1a1a 214.06deg 223.79deg,
+                #DC143C 223.79deg 233.52deg,
+                #1a1a1a 233.52deg 243.25deg,
+                #DC143C 243.25deg 252.98deg,
+                #1a1a1a 252.98deg 262.71deg,
+                #DC143C 262.71deg 272.44deg,
+                #1a1a1a 272.44deg 282.17deg,
+                #DC143C 282.17deg 291.9deg,
+                #1a1a1a 291.9deg 301.63deg,
+                #DC143C 301.63deg 311.36deg,
+                #1a1a1a 311.36deg 321.09deg,
+                #DC143C 321.09deg 330.82deg,
+                #1a1a1a 330.82deg 340.55deg,
+                #228B22 340.55deg 360deg
+            );
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: var(--gold-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--dark-primary);
+            z-index: 10;
+        }
+
+        .ball {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: white;
+            border-radius: 50%;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+
+        .roulette-table {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: 2px;
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--dark-secondary);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .table-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.8rem;
+            position: relative;
+        }
+
+        .table-cell:hover {
+            transform: scale(1.1);
+            z-index: 5;
+        }
+
+        .table-cell.red {
+            background: #DC143C;
+        }
+
+        .table-cell.black {
+            background: #1a1a1a;
+            border: 1px solid #333;
+        }
+
+        .table-cell.green {
+            background: #228B22;
+        }
+
+        .table-cell.outside {
+            grid-column: span 4;
+            aspect-ratio: auto;
+            padding: 0.5rem;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--gold-primary);
+        }
+
+        .chip {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .chip-1k { background: white; color: black; }
+        .chip-10k { background: #DC143C; color: white; }
+        .chip-100k { background: #1E90FF; color: white; }
+        .chip-1m { background: #228B22; color: white; }
+        .chip-10m { background: #8A2BE2; color: white; }
+
+        .chip-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .chip-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .chip-option.selected {
+            border-color: var(--gold-light);
+            transform: scale(1.2);
+            box-shadow: 0 0 20px var(--gold-light);
+        }
+
+        /* Dice Game */
+        .dice-container {
+            text-align: center;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid var(--red-danger);
+        }
+
+        .dice-scene {
+            position: relative;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #fff, #f0f0f0);
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--red-danger);
+            font-weight: bold;
+        }
+
+        .dice.rolling {
+            animation: diceRoll 0.5s ease infinite;
+        }
+
+        @keyframes diceRoll {
+            0% { transform: rotateX(0) rotateY(0); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .dice-bowl {
+            position: absolute;
+            bottom: -20px;
+            width: 200px;
+            height: 40px;
+            background: linear-gradient(135deg, #8B4513, #654321);
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+
+        .dice-bets {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .dice-bet {
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--gold-primary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dice-bet:hover {
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        .dice-bet.selected {
+            background: rgba(212, 175, 55, 0.4);
+            border-color: var(--gold-light);
+        }
+
+        .dice-bet h4 {
+            color: var(--gold-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .dice-bet p {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .btn-shake {
+            padding: 1.5rem 3rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--red-danger), var(--orange-warning));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 800;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-shake:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(220, 20, 60, 0.5);
+        }
+
+        /* Sidebars */
+        .sidebar-left, .sidebar-right {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .feed-item {
+            padding: 0.75rem;
+            border-left: 3px solid var(--gold-primary);
+            margin-bottom: 0.5rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 0 5px 5px 0;
+            font-size: 0.85rem;
+        }
+
+        .feed-item.win {
+            border-color: var(--green-success);
+        }
+
+        .feed-item.lose {
+            border-color: var(--red-danger);
+        }
+
+        .feed-item.jackpot {
+            border-color: var(--gold-light);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .top-winners {
+            margin-top: 1.5rem;
+        }
+
+        .winner-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .winner-rank {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .rank-1 { background: gold; color: black; }
+        .rank-2 { background: silver; color: black; }
+        .rank-3 { background: #CD7F32; color: white; }
+
+        /* Promo Sidebar */
+        .promo-banner {
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(220, 20, 60, 0.2));
+            border: 1px solid var(--gold-primary);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .promo-banner:hover {
+            transform: translateX(-5px);
+        }
+
+        .countdown {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--gold-light);
+            margin: 1rem 0;
+        }
+
+        .daily-bonus {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .calendar {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .day {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .day.claimed {
+            background: var(--green-success);
+        }
+
+        .day.current {
+            background: var(--gold-primary);
+            animation: pulse 2s infinite;
+        }
+
+        .day.locked {
+            background: rgba(255,255,255,0.05);
+            opacity: 0.5;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 10;
+            margin-top: 3rem;
+            padding: 2rem;
+            background: rgba(10, 10, 10, 0.95);
+            border-top: 3px solid var(--red-danger);
+        }
+
+        .disclaimer {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(139, 0, 0, 0.2);
+            border: 2px solid var(--red-danger);
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .disclaimer h3 {
+            color: var(--red-light);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .disclaimer p {
+            color: #aaa;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--gold-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold-light);
+        }
+
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            opacity: 0.6;
+        }
+
+        .payment-icon {
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        .copyright {
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 2px solid var(--gold-primary);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal h2 {
+            color: var(--gold-light);
+            margin-bottom: 1rem;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .payment-option {
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-option:hover {
+            border-color: var(--gold-primary);
+        }
+
+        .payment-option i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--gold-primary);
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .quick-amounts {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .quick-amount {
+            padding: 0.5rem 1rem;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--gold-primary);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .quick-amount:hover {
+            background: var(--gold-primary);
+            color: var(--dark-primary);
+        }
+
+        /* Jackpot Animation */
+        .jackpot-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .jackpot-overlay.active {
+            display: flex;
+        }
+
+        .jackpot-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 8vw, 4rem);
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            animation: jackpotPulse 1s ease infinite;
+        }
+
+        @keyframes jackpotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--gold-primary);
+            animation: confettiFall 3s linear infinite;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Chat Widget */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .chat-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+            border: none;
+            color: var(--dark-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+            transition: all 0.3s;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-box {
+            display: none;
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 300px;
+            height: 400px;
+            background: var(--dark-secondary);
+            border: 1px solid var(--gold-primary);
+            border-radius: 15px;
+            flex-direction: column;
+        }
+
+        .chat-box.active {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .chat-input {
+            padding: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--gold-primary);
+            border-radius: 20px;
+            color: white;
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 100;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(26, 26, 26, 0.9);
+            border: 2px solid var(--gold-primary);
+            color: var(--gold-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 0.5rem;
+            }
+            
+            .reels-container {
+                max-width: 300px;
+            }
+            
+            .reel {
+                font-size: 1.5rem;
+            }
+            
+            .roulette-table {
+                grid-template-columns: repeat(7, 1fr);
+            }
+            
+            .table-cell.outside {
+                grid-column: span 7;
+            }
+            
+            .wheel-container {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .dice {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header>
+        <h1 class="logo">AGUS777</h1>
+        <p class="tagline-jp">完全シミュレーション - 入金不要 - 即プレイ</p>
+        <div class="online-status">
+            <span class="online-dot"></span>
+            <span id="onlineCount">1,847 ONLINE</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar-left">
+            <div class="glass-card">
+                <h3 style="color: var(--gold-light); margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-bolt"></i> LIVE ACTIVITY
+                </h3>
+                <div id="liveFeed"></div>
+            </div>
+            
+            <div class="glass-card top-winners">
+                <h3 style="color: var(--gold-light); margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-trophy"></i> TOP PLAYERS TODAY
+                </h3>
+                <div id="topWinners"></div>
+            </div>
+            
+            <div class="glass-card">
+                <h3 style="color: var(--gold-light); margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-fire"></i> HOT GAMES
+                </h3>
+                <div style="font-size: 0.85rem;">
+                    <div style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        🔥 Golden Fortune <span style="color: var(--gold-light);">347 playing</span>
+                    </div>
+                    <div style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        🔥 Shinobi Dice <span style="color: var(--gold-light);">256 playing</span>
+                    </div>
+                    <div style="padding: 0.5rem 0;">
+                        🔥 Diamond Wheel <span style="color: var(--gold-light);">189 playing</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Balance Section -->
+            <div class="glass-card balance-section">
+                <div class="balance-label">💎 VIRTUAL BALANCE</div>
+                <div class="balance-amount" id="balance">Rp 4.000.000.000</div>
+                
+                <div class="balance-controls">
+                    <button class="btn btn-deposit" onclick="openModal('deposit')">
+                        <i class="fas fa-plus"></i> ADD CREDITS
+                    </button>
+                    <button class="btn btn-reset" onclick="resetBalance()">
+                        <i class="fas fa-redo"></i> RESET
+                    </button>
+                </div>
+                
+                <div class="level-section">
+                    <div class="level-header">
+                        <span>VIP SILVER</span>
+                        <span style="color: var(--gold-light);">0 / 10M to GOLD</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="levelProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="streak-badge">
+                        <i class="fas fa-fire"></i> STREAK: <span id="streak">1</span> DAYS
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Tabs -->
+            <div class="game-tabs">
+                <div class="game-tab active" onclick="switchGame('slot')">
+                    <i class="fas fa-slot-machine"></i>
+                    <div>Golden Fortune</div>
+                </div>
+                <div class="game-tab" onclick="switchGame('roulette')">
+                    <i class="fas fa-circle-notch"></i>
+                    <div>Diamond Wheel</div>
+                </div>
+                <div class="game-tab" onclick="switchGame('dice')">
+                    <i class="fas fa-dice"></i>
+                    <div>Shinobi Dice</div>
+                </div>
+            </div>
+
+            <!-- Slot Game -->
+            <div id="slotGame" class="game-container active">
+                <div class="slot-machine">
+                    <div class="slot-header">
+                        <div class="slot-info">
+                            <div>RTP: <span>98.7%</span> 🔥</div>
+                            <div style="margin-top: 0.5rem;">JACKPOT: <span id="jackpot">Rp 587.432.000</span></div>
+                        </div>
+                        <div class="slot-info" style="text-align: right;">
+                            <div>FREE SPINS: <span id="freeSpins">0</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="reels-container" id="reels">
+                        <div class="reel" data-index="0">7</div>
+                        <div class="reel" data-index="1">7</div>
+                        <div class="reel" data-index="2">7</div>
+                        <div class="reel" data-index="3">BAR</div>
+                        <div class="reel" data-index="4">BAR</div>
+                        <div class="reel" data-index="5">BAR</div>
+                        <div class="reel" data-index="6">🍒</div>
+                        <div class="reel" data-index="7">🍒</div>
+                        <div class="reel" data-index="8">🍒</div>
+                    </div>
+                    
+                    <div class="slot-controls">
+                        <div class="bet-controls">
+                            <button class="btn-bet" onclick="changeBet(-10000)">-</button>
+                            <div class="bet-display">BET: <span id="slotBet">Rp 100.000</span></div>
+                            <button class="btn-bet" onclick="changeBet(10000)">+</button>
+                        </div>
+                        
+                        <div class="auto-controls">
+                            <button class="btn-auto" onclick="setAutoSpin(10)">10x</button>
+                            <button class="btn-auto" onclick="setAutoSpin(25)">25x</button>
+                            <button class="btn-auto" onclick="setAutoSpin(50)">50x</button>
+                            <button class="btn-auto" onclick="stopAutoSpin()" style="background: var(--red-danger);">STOP</button>
+                        </div>
+                        
+                        <button class="btn-spin" id="spinBtn" onclick="spinSlot()">
+                            <i class="fas fa-play"></i> SPIN
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roulette Game -->
+            <div id="rouletteGame" class="game-container">
+                <div class="roulette-container">
+                    <div class="wheel-container">
+                        <div class="roulette-wheel" id="rouletteWheel">
+                            <div class="ball" id="rouletteBall"></div>
+                        </div>
+                        <div class="wheel-center">0</div>
+                    </div>
+                    
+                    <div class="chip-selector">
+                        <div class="chip-option chip-1k selected" data-value="1000" onclick="selectChip(1000)">1K</div>
+                        <div class="chip-option chip-10k" data-value="10000" onclick="selectChip(10000)">10K</div>
+                        <div class="chip-option chip-100k" data-value="100000" onclick="selectChip(100000)">100K</div>
+                        <div class="chip-option chip-1m" data-value="1000000" onclick="selectChip(1000000)">1M</div>
+                    </div>
+                    
+                    <div class="roulette-table" id="rouletteTable"></div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <div style="font-size: 1.2rem; margin-bottom: 1rem;">TOTAL BET: <span id="rouletteTotal" style="color: var(--gold-light);">Rp 0</span></div>
+                        <button class="btn btn-deposit" onclick="spinRoulette()" id="rouletteSpinBtn">
+                            <i class="fas fa-sync-alt"></i> SPIN WHEEL
+                        </button>
+                        <button class="btn btn-withdraw" onclick="clearRouletteBets()">
+                            <i class="fas fa-trash"></i> CLEAR ALL
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; font-size: 0.9rem;">
+                        <strong>HISTORY:</strong> <span id="rouletteHistory"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dice Game -->
+            <div id="diceGame" class="game-container">
+                <div class="dice-container">
+                    <h2 style="color: var(--gold-light); margin-bottom: 1rem;">🎌 SHINOBI DICE 🎌</h2>
+                    
+                    <div class="dice-scene">
+                        <div class="dice" id="dice1">?</div>
+                        <div class="dice" id="dice2">?</div>
+                        <div class="dice-bowl"></div>
+                    </div>
+                    
+                    <div style="font-size: 1.5rem; margin: 1rem 0;">
+                        TOTAL: <span id="diceTotal" style="color: var(--gold-light);">-</span>
+                    </div>
+                    
+                    <div class="dice-bets" id="diceBets"></div>
+                    
+                    <div style="margin: 1.5rem 0;">
+                        <div style="margin-bottom: 0.5rem;">BET AMOUNT:</div>
+                        <div class="quick-amounts">
+                            <button class="quick-amount" onclick="setDiceBet(1000)">+1K</button>
+                            <button class="quick-amount" onclick="setDiceBet(10000)">+10K</button>
+                            <button class="quick-amount" onclick="setDiceBet(100000)">+100K</button>
+                            <button class="quick-amount" onclick="setDiceBet(1000000)">+1M</button>
+                        </div>
+                        <input type="number" class="amount-input" id="diceBetAmount" value="100000" min="1000" max="10000000" step="1000">
+                        <div style="margin-top: 0.5rem;">
+                            <button class="quick-amount" onclick="clearDiceBet()">CLEAR</button>
+                            <button class="quick-amount" onclick="doubleDiceBet()">DOUBLE</button>
+                            <button class="quick-amount" onclick="maxDiceBet()">MAX</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-shake" id="shakeBtn" onclick="shakeDice()">
+                        <i class="fas fa-dice"></i> SHAKE DICE
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar -->
+        <aside class="sidebar-right">
+            <div class="glass-card">
+                <h3 style="color: var(--gold-light); margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-gift"></i> PROMOTIONS
+                </h3>
+                <div class="promo-banner" onclick="claimBonus()">
+                    <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">🎉</div>
+                    <div style="font-weight: 600;">DAILY BONUS</div>
+                    <div style="font-size: 0.8rem; margin-top: 0.5rem;">Click to claim!</div>
+                </div>
+                <div class="promo-banner">
+                    <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">💰</div>
+                    <div style="font-weight: 600;">WEEKLY CASHBACK</div>
+                    <div style="font-size: 0.8rem; margin-top: 0.5rem;">10% every Monday</div>
+                </div>
+            </div>
+            
+            <div class="glass-card daily-bonus">
+                <h3 style="color: var(--gold-light); margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-calendar"></i> LOGIN STREAK
+                </h3>
+                <div class="calendar" id="calendar"></div>
+                <div style="font-size: 0.85rem; color: #aaa; margin-top: 0.5rem;">
+                    Day 3: Get 50K bonus!
+                </div>
+                <button class="btn btn-deposit" style="margin-top: 1rem; width: 100%;" onclick="claimDaily()">
+                    CLAIM DAILY
+                </button>
+            </div>
+            
+            <div class="glass-card">
+                <h3 style="color: var(--gold-light); margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-clock"></i> FLASH SALE
+                </h3>
+                <div class="countdown" id="countdown">05:23:47</div>
+                <div style="font-size: 0.85rem; color: #aaa;">
+                    200% bonus ends soon!
+                </div>
+            </div>
+            
+            <div class="glass-card">
+                <h3 style="color: var(--gold-light); margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-users"></i> REFERRAL
+                </h3>
+                <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(220,20,60,0.2)); border-radius: 10px;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎁</div>
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">INVITE FRIENDS</div>
+                    <div style="font-size: 0.8rem; color: #aaa; margin-bottom: 1rem;">Get 20% commission</div>
+                    <button class="btn btn-max" style="width: 100%;" onclick="copyReferral()">
+                        <i class="fas fa-copy"></i> COPY LINK
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="disclaimer">
+            <h3><i class="fas fa-exclamation-triangle"></i> IMPORTANT DISCLAIMER</h3>
+            <p>
+                ⚠️ THIS WEBSITE IS 100% FOR SIMULATION AND ENTERTAINMENT PURPOSES ONLY ⚠️<br><br>
+                All currency, deposits, withdrawals, and prizes are VIRTUAL.<br>
+                No real financial transactions occur.<br>
+                For ages 18+ - Please play responsibly in this simulation.<br><br>
+                日本語: このウェブサイトはシミュレーションとエンターテイメントのみを目的としています。すべての通貨は仮想です。
+            </p>
+        </div>
+        
+        <div class="footer-links">
+            <a href="#">About Us</a>
+            <a href="#">How to Play</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Responsible Gaming</a>
+        </div>
+        
+        <div class="payment-methods">
+            <div class="payment-icon">BCA</div>
+            <div class="payment-icon">MANDIRI</div>
+            <div class="payment-icon">BRI</div>
+            <div class="payment-icon">BNI</div>
+            <div class="payment-icon">OVO</div>
+            <div class="payment-icon">DANA</div>
+            <div class="payment-icon">GOPAY</div>
+            <div class="payment-icon">LINKAJA</div>
+        </div>
+        
+        <div class="copyright">
+            © 2026 AGUS777 Arcade. All rights reserved. Version 8.5.0<br>
+            Virtual Game Simulation Platform
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div class="modal" id="depositModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('deposit')"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-plus-circle"></i> ADD CREDITS</h2>
+            <p style="color: #aaa; margin-bottom: 1rem;">Add virtual credits to your balance</p>
+            
+            <div class="payment-grid">
+                <div class="payment-option" onclick="selectPayment('bca')">
+                    <i class="fas fa-university"></i>
+                    <div>BCA</div>
+                </div>
+                <div class="payment-option" onclick="selectPayment('mandiri')">
+                    <i class="fas fa-university"></i>
+                    <div>Mandiri</div>
+                </div>
+                <div class="payment-option" onclick="selectPayment('ovo')">
+                    <i class="fas fa-wallet"></i>
+                    <div>OVO</div>
+                </div>
+                <div class="payment-option" onclick="selectPayment('dana')">
+                    <i class="fas fa-wallet"></i>
+                    <div>DANA</div>
+                </div>
+                <div class="payment-option" onclick="selectPayment('gopay')">
+                    <i class="fas fa-wallet"></i>
+                    <div>GoPay</div>
+                </div>
+                <div class="payment-option" onclick="selectPayment('pulsa')">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div>Pulsa</div>
+                </div>
+            </div>
+            
+            <div class="quick-amounts">
+                <button class="quick-amount" onclick="setDepositAmount(1000000)">1M</button>
+                <button class="quick-amount" onclick="setDepositAmount(5000000)">5M</button>
+                <button class="quick-amount" onclick="setDepositAmount(10000000)">10M</button>
+                <button class="quick-amount" onclick="setDepositAmount(50000000)">50M</button>
+            </div>
+            
+            <input type="number" class="amount-input" id="depositAmount" placeholder="Enter amount" min="10000" max="1000000000">
+            
+            <button class="btn btn-deposit" style="width: 100%; margin-top: 1rem;" onclick="processDeposit()">
+                <i class="fas fa-check"></i> ADD CREDITS
+            </button>
+        </div>
+    </div>
+
+    <!-- Jackpot Overlay -->
+    <div class="jackpot-overlay" id="jackpotOverlay">
+        <div class="jackpot-text">🎉 JACKPOT! 🎉</div>
+        <div style="font-size: 1.5rem; margin: 1rem 0;">YOU WON</div>
+        <div style="font-size: 3rem; color: var(--gold-light);" id="jackpotAmount">Rp 1.000.000.000</div>
+        <button class="btn btn-deposit" style="margin-top: 2rem;" onclick="closeJackpot()">
+            <i class="fas fa-play"></i> PLAY AGAIN
+        </button>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <div class="chat-box" id="chatBox">
+            <div class="chat-header">
+                <span>Customer Service</span>
+                <button style="background: none; border: none; color: white; cursor: pointer;" onclick="toggleChat()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div style="padding: 0.5rem; background: rgba(212,175,55,0.1); border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                    👋 Welcome! How can we help you today?
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" placeholder="Type a message..." id="chatInput" onkeypress="if(event.key==='Enter')sendMessage()">
+                <button style="background: var(--gold-primary); border: none; padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer;" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <button class="chat-toggle" onclick="toggleChat()">
+            <i class="fas fa-comment-dots"></i>
+        </button>
+    </div>
+
+    <!-- Sound Toggle -->
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">
+        <i class="fas fa-volume-up"></i>
+    </button>
+
+    <script>
+        // Game State
+        let balance = 4000000000;
+        let slotBet = 100000;
+        let autoSpinCount = 0;
+        let freeSpins = 0;
+        let currentChip = 1000;
+        let rouletteBets = {};
+        let diceBet = 100000;
+        let diceSelectedBet = null;
+        let soundEnabled = true;
+        let streak = 1;
+        let lastVisit = localStorage.getItem('lastVisit');
+
+        // Check daily streak
+        function checkStreak() {
+            const today = new Date().toDateString();
+            if (lastVisit) {
+                const lastDate = new Date(lastVisit);
+                const diff = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
+                if (diff === 1) {
+                    streak = parseInt(localStorage.getItem('streak') || 1) + 1;
+                } else if (diff > 1) {
+                    streak = 1;
+                }
+            }
+            localStorage.setItem('lastVisit', new Date().toISOString());
+            localStorage.setItem('streak', streak);
+            document.getElementById('streak').textContent = streak;
+        }
+
+        // Initialize
+        window.onload = function() {
+            createParticles();
+            checkStreak();
+            updateBalance();
+            initRouletteTable();
+            initDiceBets();
+            renderCalendar();
+            startLiveFeed();
+            startJackpotCounter();
+            startCountdown();
+            updateOnlineCount();
+            
+            // Load saved balance
+            const savedBalance = localStorage.getItem('balance');
+            if (savedBalance) {
+                balance = parseInt(savedBalance);
+                updateBalance();
+            }
+            
+            // Auto save every 5 seconds
+            setInterval(() => {
+                localStorage.setItem('balance', balance);
+            }, 5000);
+            
+            // Update online count every 10 seconds
+            setInterval(updateOnlineCount, 10000);
+        };
+
+        // Particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Balance Functions
+        function updateBalance() {
+            document.getElementById('balance').textContent = 'Rp ' + formatNumber(balance);
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString('id-ID');
+        }
+
+        function resetBalance() {
+            balance = 10000000;
+            updateBalance();
+            playSound('coin');
+            showNotification('Balance reset to Rp 10.000.000!');
+        }
+
+        function openModal(type) {
+            document.getElementById(type + 'Modal').classList.add('active');
+        }
+
+        function closeModal(type) {
+            document.getElementById(type + 'Modal').classList.remove('active');
+        }
+
+        function selectPayment(method) {
+            document.querySelectorAll('.payment-option').forEach(el => el.style.borderColor = 'transparent');
+            event.target.closest('.payment-option').style.borderColor = 'var(--gold-primary)';
+        }
+
+        function setDepositAmount(amount) {
+            document.getElementById('depositAmount').value = amount;
+        }
+
+        function processDeposit() {
+            const amount = parseInt(document.getElementById('depositAmount').value) || 1000000;
+            balance += amount;
+            updateBalance();
+            playSound('coin');
+            closeModal('deposit');
+            showNotification('Added Rp ' + formatNumber(amount) + ' to your balance!');
+        }
+
+        // Game Switching
+        function switchGame(game) {
+            document.querySelectorAll('.game-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.game-tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(game + 'Game').classList.add('active');
+            event.target.closest('.game-tab').classList.add('active');
+        }
+
+        // Slot Game
+        const slotSymbols = ['7', 'BAR', '🍒', '🍋', '💎', '福', '財', '大吉'];
+        const symbolValues = {
+            '7': 50, 'BAR': 20, '🍒': 10, '🍋': 5, '💎': 100, '福': 0, '財': 15, '大吉': 30
+        };
+
+        function changeBet(amount) {
+            slotBet = Math.max(10000, Math.min(10000000, slotBet + amount));
+            document.getElementById('slotBet').textContent = 'Rp ' + formatNumber(slotBet);
+        }
+
+        function setAutoSpin(count) {
+            autoSpinCount = count;
+            document.querySelectorAll('.btn-auto').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            spinSlot();
+        }
+
+        function stopAutoSpin() {
+            autoSpinCount = 0;
+            document.querySelectorAll('.btn-auto').forEach(el => el.classList.remove('active'));
+        }
+
+        async function spinSlot() {
+            if (balance < slotBet && freeSpins === 0) {
+                showNotification('Insufficient balance!');
+                return;
+            }
+
+            const btn = document.getElementById('spinBtn');
+            btn.disabled = true;
+            
+            if (freeSpins > 0) {
+                freeSpins--;
+                document.getElementById('freeSpins').textContent = freeSpins;
+            } else {
+                balance -= slotBet;
+            }
+            updateBalance();
+            playSound('spin');
+
+            const reels = document.querySelectorAll('.reel');
+            const results = [];
+
+            // Spin animation
+            for (let i = 0; i < reels.length; i++) {
+                reels[i].classList.add('spinning');
+            }
+
+            // Stop one by one
+            for (let i = 0; i < reels.length; i++) {
+                await sleep(500 + i * 300);
+                reels[i].classList.remove('spinning');
+                const symbol = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+                reels[i].textContent = symbol;
+                results.push(symbol);
+            }
+
+            // Check wins
+            const win = checkSlotWin(results);
+            if (win > 0) {
+                const winAmount = slotBet * win;
+                balance += winAmount;
+                updateBalance();
+                playSound(win >= 50 ? 'jackpot' : 'win');
+                
+                if (win >= 50) {
+                    showJackpot(winAmount);
+                } else {
+                    showNotification('You won Rp ' + formatNumber(winAmount) + '!');
+                }
+                
+                // Highlight winning reels
+                reels.forEach(reel => reel.classList.add('win'));
+                setTimeout(() => reels.forEach(reel => reel.classList.remove('win')), 1500);
+            } else {
+                playSound('lose');
+            }
+
+            // Check free spins
+            const scatters = results.filter(r => r === '福').length;
+            if (scatters >= 3) {
+                freeSpins += 10;
+                document.getElementById('freeSpins').textContent = freeSpins;
+                showNotification('Free spins awarded: 10!');
+                playSound('bonus');
+            }
+
+            btn.disabled = false;
+
+            // Auto spin
+            if (autoSpinCount > 0) {
+                autoSpinCount--;
+                if (autoSpinCount > 0) {
+                    setTimeout(spinSlot, 1500);
+                } else {
+                    document.querySelectorAll('.btn-auto').forEach(el => el.classList.remove('active'));
+                }
+            }
+        }
+
+        function checkSlotWin(results) {
+            // Check rows
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // horizontal
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // vertical
+                [0, 4, 8], [2, 4, 6] // diagonal
+            ];
+
+            let maxWin = 0;
+            for (const line of lines) {
+                const symbols = line.map(i => results[i]);
+                if (symbols[0] === symbols[1] && symbols[1] === symbols[2]) {
+                    maxWin = Math.max(maxWin, symbolValues[symbols[0]] || 0);
+                }
+            }
+            return maxWin;
+        }
+
+        // Roulette Game
+        function initRouletteTable() {
+            const table = document.getElementById('rouletteTable');
+            const numbers = [
+                {n: 0, color: 'green'},
+                {n: 1, color: 'red'}, {n: 2, color: 'black'}, {n: 3, color: 'red'},
+                {n: 4, color: 'black'}, {n: 5, color: 'red'}, {n: 6, color: 'black'},
+                {n: 7, color: 'red'}, {n: 8, color: 'black'}, {n: 9, color: 'red'},
+                {n: 10, color: 'black'}, {n: 11, color: 'black'}, {n: 12, color: 'red'},
+                {n: 13, color: 'black'}, {n: 14, color: 'red'}, {n: 15, color: 'black'},
+                {n: 16, color: 'red'}, {n: 17, color: 'black'}, {n: 18, color: 'red'},
+                {n: 19, color: 'red'}, {n: 20, color: 'black'}, {n: 21, color: 'red'},
+                {n: 22, color: 'black'}, {n: 23, color: 'red'}, {n: 24, color: 'black'},
+                {n: 25, color: 'red'}, {n: 26, color: 'black'}, {n: 27, color: 'red'},
+                {n: 28, color: 'black'}, {n: 29, color: 'black'}, {n: 30, color: 'red'},
+                {n: 31, color: 'black'}, {n: 32, color: 'red'}, {n: 33, color: 'black'},
+                {n: 34, color: 'red'}, {n: 35, color: 'black'}, {n: 36, color: 'red'}
+            ];
+
+            numbers.forEach(num => {
+                const cell = document.createElement('div');
+                cell.className = `table-cell ${num.color}`;
+                cell.textContent = num.n;
+                cell.dataset.number = num.n;
+                cell.onclick = () => placeRouletteBet(num.n);
+                table.appendChild(cell);
+            });
+
+            // Outside bets
+            const outsideBets = ['1st 12', '2nd 12', '3rd 12', '1-18', '19-36', 'Even', 'Odd', 'Red', 'Black'];
+            outsideBets.forEach(bet => {
+                const cell = document.createElement('div');
+                cell.className = 'table-cell outside';
+                cell.textContent = bet;
+                cell.dataset.bet = bet;
+                cell.onclick = () => placeRouletteBet(bet);
+                table.appendChild(cell);
+            });
+        }
+
+        function selectChip(value) {
+            currentChip = value;
+            document.querySelectorAll('.chip-option').forEach(el => el.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function placeRouletteBet(target) {
+            if (balance < currentChip) {
+                showNotification('Insufficient balance!');
+                return;
+            }
+
+            balance -= currentChip;
+            updateBalance();
+            playSound('chip');
+
+            const key = target.toString();
+            if (!rouletteBets[key]) rouletteBets[key] = 0;
+            rouletteBets[key] += currentChip;
+
+            updateRouletteTable();
+        }
+
+        function updateRouletteTable() {
+            document.querySelectorAll('.chip').forEach(el => el.remove());
+            
+            let total = 0;
+            for (const [key, amount] of Object.entries(rouletteBets)) {
+                total += amount;
+                const cell = document.querySelector(`[data-number="${key}"], [data-bet="${key}"]`);
+                if (cell) {
+                    const chip = document.createElement('div');
+                    chip.className = `chip chip-${getChipClass(amount)}`;
+                    chip.textContent = formatChipAmount(amount);
+                    cell.appendChild(chip);
+                }
+            }
+            
+            document.getElementById('rouletteTotal').textContent = 'Rp ' + formatNumber(total);
+        }
+
+        function getChipClass(amount) {
+            if (amount >= 10000000) return '10m';
+            if (amount >= 1000000) return '1m';
+            if (amount >= 100000) return '100k';
+            if (amount >= 10000) return '10k';
+            return '1k';
+        }
+
+        function formatChipAmount(amount) {
+            if (amount >= 1000000) return (amount / 1000000) + 'M';
+            if (amount >= 1000) return (amount / 1000) + 'K';
+            return amount;
+        }
+
+        async function spinRoulette() {
+            if (Object.keys(rouletteBets).length === 0) {
+                showNotification('Place your bets first!');
+                return;
+            }
+
+            const btn = document.getElementById('rouletteSpinBtn');
+            btn.disabled = true;
+            playSound('roulette');
+
+            const wheel = document.getElementById('rouletteWheel');
+            const ball = document.getElementById('rouletteBall');
+            
+            const result = Math.floor(Math.random() * 37);
+            const rotation = 360 * 5 + (result * 9.73);
+            
+            wheel.style.transition = 'transform 5s ease-out';
+            wheel.style.transform = `rotate(${rotation}deg)`;
+
+            await sleep(5000);
+
+            // Calculate winnings
+            let winAmount = 0;
+            const redNumbers = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+            const isRed = redNumbers.includes(result);
+            const isBlack = result !== 0 && !isRed;
+
+            for (const [key, amount] of Object.entries(rouletteBets)) {
+                if (key === result.toString()) {
+                    winAmount += amount * 36;
+                } else if (key === 'Red' && isRed) {
+                    winAmount += amount * 2;
+                } else if (key === 'Black' && isBlack) {
+                    winAmount += amount * 2;
+                } else if (key === 'Even' && result !== 0 && result % 2 === 0) {
+                    winAmount += amount * 2;
+                } else if (key === 'Odd' && result % 2 === 1) {
+                    winAmount += amount * 2;
+                } else if (key === '1-18' && result >= 1 && result <= 18) {
+                    winAmount += amount * 2;
+                } else if (key === '19-36' && result >= 19 && result <= 36) {
+                    winAmount += amount * 2;
+                } else if (key === '1st 12' && result >= 1 && result <= 12) {
+                    winAmount += amount * 3;
+                } else if (key === '2nd 12' && result >= 13 && result <= 24) {
+                    winAmount += amount * 3;
+                } else if (key === '3rd 12' && result >= 25 && result <= 36) {
+                    winAmount += amount * 3;
+                }
+            }
+
+            if (winAmount > 0) {
+                balance += winAmount;
+                updateBalance();
+                playSound('win');
+                showNotification('Ball landed on ' + result + '! You won Rp ' + formatNumber(winAmount) + '!');
+            } else {
+                playSound('lose');
+                showNotification('Ball landed on ' + result + '. Better luck next time!');
+            }
+
+            // Update history
+            const history = document.getElementById('rouletteHistory');
+            const color = result === 0 ? 'green' : (isRed ? 'red' : 'black');
+            history.innerHTML = `<span style="color: ${color}; font-weight: bold;">${result}</span> ` + history.innerHTML;
+            if (history.children.length > 10) history.removeChild(history.lastChild);
+
+            rouletteBets = {};
+            updateRouletteTable();
+            wheel.style.transition = 'none';
+            wheel.style.transform = 'rotate(0deg)';
+            btn.disabled = false;
+        }
+
+        function clearRouletteBets() {
+            for (const amount of Object.values(rouletteBets)) {
+                balance += amount;
+            }
+            rouletteBets = {};
+            updateBalance();
+            updateRouletteTable();
+        }
+
+        // Dice Game
+        function initDiceBets() {
+            const bets = [
+                {id: 'big', name: 'BIG (8-14)', payout: '1:1', desc: 'Sum is 8 to 14'},
+                {id: 'small', name: 'SMALL (3-7)', payout: '1:1', desc: 'Sum is 3 to 7'},
+                {id: 'odd', name: 'ODD', payout: '1:1', desc: 'Sum is odd'},
+                {id: 'even', name: 'EVEN', payout: '1:1', desc: 'Sum is even'},
+                {id: 'double', name: 'DOUBLE', payout: '8:1', desc: 'Both dice same'},
+                {id: 'specific', name: 'SPECIFIC', payout: '5x-50x', desc: 'Guess the sum'}
+            ];
+
+            const container = document.getElementById('diceBets');
+            bets.forEach(bet => {
+                const div = document.createElement('div');
+                div.className = 'dice-bet';
+                div.dataset.bet = bet.id;
+                div.innerHTML = `
+                    <h4>${bet.name}</h4>
+                    <p>${bet.desc}</p>
+                    <div style="color: var(--gold-light); margin-top: 0.5rem;">Payout: ${bet.payout}</div>
+                `;
+                div.onclick = () => selectDiceBet(bet.id);
+                container.appendChild(div);
+            });
+        }
+
+        function selectDiceBet(bet) {
+            document.querySelectorAll('.dice-bet').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`[data-bet="${bet}"]`).classList.add('selected');
+            diceSelectedBet = bet;
+        }
+
+        function setDiceBet(amount) {
+            diceBet = Math.min(10000000, diceBet + amount);
+            document.getElementById('diceBetAmount').value = diceBet;
+        }
+
+        function clearDiceBet() {
+            diceBet = 100000;
+            document.getElementById('diceBetAmount').value = diceBet;
+        }
+
+        function doubleDiceBet() {
+            diceBet = Math.min(10000000, diceBet * 2);
+            document.getElementById('diceBetAmount').value = diceBet;
+        }
+
+        function maxDiceBet() {
+            diceBet = Math.min(10000000, balance);
+            document.getElementById('diceBetAmount').value = diceBet;
+        }
+
+        async function shakeDice() {
+            if (!diceSelectedBet) {
+                showNotification('Select a bet type first!');
+                return;
+            }
+
+            const betAmount = parseInt(document.getElementById('diceBetAmount').value);
+            if (balance < betAmount) {
+                showNotification('Insufficient balance!');
+                return;
+            }
+
+            balance -= betAmount;
+            updateBalance();
+            
+            const btn = document.getElementById('shakeBtn');
+            btn.disabled = true;
+            playSound('diceShake');
+
+            const dice1 = document.getElementById('dice1');
+            const dice2 = document.getElementById('dice2');
+            
+            dice1.classList.add('rolling');
+            dice2.classList.add('rolling');
+
+            await sleep(1000);
+
+            const result1 = Math.floor(Math.random() * 6) + 1;
+            const result2 = Math.floor(Math.random() * 6) + 1;
+            const total = result1 + result2;
+
+            dice1.classList.remove('rolling');
+            dice2.classList.remove('rolling');
+            dice1.textContent = getDiceFace(result1);
+            dice2.textContent = getDiceFace(result2);
+            document.getElementById('diceTotal').textContent = total;
+
+            playSound('diceRoll');
+
+            // Calculate win
+            let win = false;
+            let multiplier = 0;
+
+            switch(diceSelectedBet) {
+                case 'big':
+                    win = total >= 8 && total <= 14;
+                    multiplier = 2;
+                    break;
+                case 'small':
+                    win = total >= 3 && total <= 7;
+                    multiplier = 2;
+                    break;
+                case 'odd':
+                    win = total % 2 === 1;
+                    multiplier = 2;
+                    break;
+                case 'even':
+                    win = total % 2 === 0;
+                    multiplier = 2;
+                    break;
+                case 'double':
+                    win = result1 === result2;
+                    multiplier = 9;
+                    break;
+                case 'specific':
+                    // Simplified: guess exact total
+                    win = total === 7; // Example
+                    multiplier = 6;
+                    break;
+            }
+
+            if (win) {
+                const winAmount = betAmount * multiplier;
+                balance += winAmount;
+                updateBalance();
+                playSound('win');
+                showNotification(`You won Rp ${formatNumber(winAmount)}! (${result1}+${result2}=${total})`);
+            } else {
+                playSound('lose');
+                showNotification(`You lost. (${result1}+${result2}=${total})`);
+            }
+
+            btn.disabled = false;
+        }
+
+        function getDiceFace(num) {
+            const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+            return faces[num - 1];
+        }
+
+        // Sidebars
+        function startLiveFeed() {
+            const feed = document.getElementById('liveFeed');
+            const users = ['user001', 'user042', 'user087', 'user123', 'user456', 'user789', 'user999'];
+            const games = ['Slot', 'Roulette', 'Dice'];
+            const actions = ['MENANG', 'KALAH', 'JACKPOT'];
+            
+            setInterval(() => {
+                const user = users[Math.floor(Math.random() * users.length)];
+                const game = games[Math.floor(Math.random() * games.length)];
+                const action = actions[Math.floor(Math.random() * actions.length)];
+                const amount = Math.floor(Math.random() * 10000000) + 100000;
+                
+                const item = document.createElement('div');
+                item.className = `feed-item ${action === 'KALAH' ? 'lose' : action === 'JACKPOT' ? 'jackpot' : 'win'}`;
+                item.innerHTML = `
+                    <div style="font-size: 0.75rem; color: #666;">${new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}</div>
+                    <div>${user} ${action === 'KALAH' ? '🔴' : action === 'JACKPOT' ? '🔥' : '🟢'} ${action} Rp ${formatNumber(amount)} di ${game}</div>
+                `;
+                
+                feed.insertBefore(item, feed.firstChild);
+                if (feed.children.length > 10) feed.removeChild(feed.lastChild);
+            }, 5000);
+        }
+
+        function renderCalendar() {
+            const calendar = document.getElementById('calendar');
+            const days = ['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'];
+            const today = new Date().getDay();
+            
+            days.forEach((day, i) => {
+                const div = document.createElement('div');
+                div.className = 'day';
+                div.textContent = day;
+                
+                if (i < today - 1) div.classList.add('claimed');
+                else if (i === today - 1) div.classList.add('current');
+                else div.classList.add('locked');
+                
+                calendar.appendChild(div);
+            });
+        }
+
+        function startJackpotCounter() {
+            let jackpot = 587432000;
+            setInterval(() => {
+                jackpot += 1000;
+                document.getElementById('jackpot').textContent = 'Rp ' + formatNumber(jackpot);
+            }, 1000);
+        }
+
+        function startCountdown() {
+            let hours = 5, minutes = 23, seconds = 47;
+            setInterval(() => {
+                seconds--;
+                if (seconds < 0) { seconds = 59; minutes--; }
+                if (minutes < 0) { minutes = 59; hours--; }
+                if (hours < 0) { hours = 23; minutes = 59; seconds = 59; }
+                
+                document.getElementById('countdown').textContent = 
+                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function updateOnlineCount() {
+            const base = 1847;
+            const variation = Math.floor(Math.random() * 100) - 50;
+            document.getElementById('onlineCount').textContent = (base + variation) + ' ONLINE';
+        }
+
+        // Utilities
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function showNotification(msg) {
+            const div = document.createElement('div');
+            div.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+                color: var(--dark-primary);
+                padding: 1rem 2rem;
+                border-radius: 10px;
+                font-weight: 600;
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+            `;
+            div.textContent = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        function showJackpot(amount) {
+            document.getElementById('jackpotAmount').textContent = 'Rp ' + formatNumber(amount);
+            document.getElementById('jackpotOverlay').classList.add('active');
+            
+            // Create confetti
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = ['#FFD700', '#FF0000', '#00FF00', '#0000FF'][Math.floor(Math.random() * 4)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.getElementById('jackpotOverlay').appendChild(confetti);
+            }
+        }
+
+        function closeJackpot() {
+            document.getElementById('jackpotOverlay').classList.remove('active');
+            document.querySelectorAll('.confetti').forEach(el => el.remove());
+        }
+
+        function claimBonus() {
+            balance += 50000;
+            updateBalance();
+            playSound('bonus');
+            showNotification('Daily bonus claimed: Rp 50.000!');
+        }
+
+        function claimDaily() {
+            claimBonus();
+        }
+
+        function copyReferral() {
+            navigator.clipboard.writeText('https://agus777.arcade/ref/USER123');
+            showNotification('Referral link copied!');
+        }
+
+        // Chat
+        function toggleChat() {
+            document.getElementById('chatBox').classList.toggle('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.style.cssText = 'padding: 0.5rem; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.9rem; text-align: right;';
+            div.textContent = msg;
+            container.appendChild(div);
+            
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+            
+            // Auto reply
+            setTimeout(() => {
+                const reply = document.createElement('div');
+                reply.style.cssText = 'padding: 0.5rem; background: rgba(212,175,55,0.1); border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.9rem;';
+                reply.textContent = 'Terima kasih atas pesannya! Tim kami akan segera merespons.';
+                container.appendChild(reply);
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
+        }
+
+        // Sound
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').innerHTML = 
+                `<i class="fas fa-volume-${soundEnabled ? 'up' : 'mute'}"></i>`;
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            // In real implementation, use Howler.js with actual audio files
+            console.log('Playing sound:', type);
+        }
+    </script>
+</body>
+</html>
